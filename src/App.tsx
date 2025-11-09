@@ -192,50 +192,59 @@ export default function App() {
     const mainElement = mainRef.current;
     if (!mainElement) return;
 
-    let touchStartY = 0;
-    let isAtBottom = false;
+    // Solo aplicar snap manual en móvil
+    const isMobile = window.innerWidth <= 768;
+    if (!isMobile) return;
 
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0].clientY;
-    };
+    let scrollTimeout: NodeJS.Timeout;
+    let isScrolling = false;
 
-    const handleTouchMove = (e: TouchEvent) => {
-      const scrollHeight = mainElement.scrollHeight;
+    const snapToNearestSlide = () => {
+      const sections = mainElement.querySelectorAll('section');
       const scrollTop = mainElement.scrollTop;
-      const clientHeight = mainElement.clientHeight;
+      const viewportHeight = window.innerHeight;
       
-      // Detectar si estamos en el fondo
-      isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
-      
-      const touchY = e.touches[0].clientY;
-      const deltaY = touchStartY - touchY;
-      
-      // Si estamos intentando bajar más y ya estamos al fondo
-      if (deltaY > 0 && isAtBottom) {
-        // Forzar scroll al final absoluto
-        mainElement.scrollTop = scrollHeight;
+      let nearestSection: Element | null = null;
+      let minDistance = Infinity;
+
+      sections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        const sectionTop = scrollTop + rect.top;
+        const distance = Math.abs(scrollTop - sectionTop);
+        
+        if (distance < minDistance) {
+          minDistance = distance;
+          nearestSection = section;
+        }
+      });
+
+      if (nearestSection) {
+        const rect = nearestSection.getBoundingClientRect();
+        const targetScroll = scrollTop + rect.top;
+        
+        mainElement.scrollTo({
+          top: targetScroll,
+          behavior: 'smooth'
+        });
       }
     };
 
     const handleScroll = () => {
-      const scrollHeight = mainElement.scrollHeight;
-      const scrollTop = mainElement.scrollTop;
-      const clientHeight = mainElement.clientHeight;
+      isScrolling = true;
+      clearTimeout(scrollTimeout);
       
-      // Si estamos cerca del final, forzar al final absoluto
-      if (scrollTop + clientHeight >= scrollHeight - 50) {
-        mainElement.scrollTop = scrollHeight;
-      }
+      // Esperar a que termine el scroll para hacer snap
+      scrollTimeout = setTimeout(() => {
+        isScrolling = false;
+        snapToNearestSlide();
+      }, 150);
     };
 
-    mainElement.addEventListener('touchstart', handleTouchStart, { passive: true });
-    mainElement.addEventListener('touchmove', handleTouchMove, { passive: true });
     mainElement.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
-      mainElement.removeEventListener('touchstart', handleTouchStart);
-      mainElement.removeEventListener('touchmove', handleTouchMove);
       mainElement.removeEventListener('scroll', handleScroll);
+      clearTimeout(scrollTimeout);
     };
   }, []);
 
@@ -253,10 +262,6 @@ export default function App() {
       <main
         ref={mainRef}
         className="h-screen overflow-y-scroll"
-        style={{
-          scrollSnapType: "y mandatory",
-          scrollBehavior: "smooth",
-        }}
       >
         {presentationData.map((slide, index) => (
           <SlideCard key={slide.id} slideData={slide} index={index} />

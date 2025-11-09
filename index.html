@@ -43,14 +43,22 @@
         height: 100dvh;
         overflow-y: scroll;
         overflow-x: hidden;
-        scroll-snap-type: y mandatory;
         scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         -ms-overflow-style: none;
         scroll-padding-top: 0;
-        padding-bottom: 200vh; /* Espacio EXTRA para forzar acceso a última slide */
-        padding-bottom: 200dvh;
+      }
+
+      /* Scroll snap SOLO en desktop */
+      @media (min-width: 769px) {
+        main {
+          scroll-snap-type: y mandatory;
+        }
+        
+        section {
+          scroll-snap-align: start;
+        }
       }
 
       main::-webkit-scrollbar {
@@ -62,7 +70,6 @@
         min-height: 100vh;
         min-height: 100dvh;
         width: 100%;
-        scroll-snap-align: start;
         position: relative;
         padding-top: 5rem;
         display: flex;
@@ -77,7 +84,6 @@
 
       /* Último section - CRITICAL: sin scroll-snap-stop para permitir acceso */
       section:last-child {
-        scroll-snap-align: start;
         min-height: 100vh;
         min-height: 100dvh;
       }
