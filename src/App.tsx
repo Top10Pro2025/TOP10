@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from "react";
+import React, { useRef } from "react";
 import { presentationData } from "./data/presentationData";
 import type { SlideData } from "./types";
 
@@ -61,9 +61,8 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
   if (type === "title") {
     return (
       <section
-        className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 relative overflow-hidden"
+        className="min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 relative"
         aria-labelledby={`slide-title-${id}`}
-        style={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
       >
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
         <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-rose-500/10 rounded-full filter blur-3xl animate-pulse"></div>
@@ -93,9 +92,8 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
   if (type === "closing") {
     return (
       <section
-        className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 relative overflow-hidden"
+        className="min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 relative"
         aria-labelledby={`slide-title-${id}`}
-        style={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
       >
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds.png')] opacity-5"></div>
         <div className="absolute -top-1/4 -right-1/4 w-1/2 h-1/2 bg-sky-500/10 rounded-full filter blur-3xl animate-pulse"></div>
@@ -128,9 +126,8 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
 
   return (
     <section
-      className={`h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} relative overflow-hidden`}
+      className={`min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} relative`}
       aria-labelledby={`slide-title-${id}`}
-      style={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
     >
       <div
         className={`absolute -top-1/4 -right-1/4 w-3/4 h-3/4 ${glowClass} rounded-full filter blur-3xl animate-pulse`}
@@ -190,137 +187,6 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
 
 export default function App() {
   const mainRef = useRef<HTMLElement>(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const isScrolling = useRef(false);
-  const touchStartY = useRef(0);
-  const presentationLength = presentationData.length;
-
-  const SCROLL_DEBOUNCE_TIME = 800;
-
-  const scrollToSlide = useCallback((slideIndex: number) => {
-    const mainEl = mainRef.current;
-    if (mainEl) {
-      // Obtener la posición real de la diapositiva en el DOM
-      const slides = mainEl.querySelectorAll('section');
-      const targetSlide = slides[slideIndex];
-      
-      if (targetSlide) {
-        targetSlide.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-        setCurrentSlide(slideIndex);
-      }
-    }
-  }, []);
-
-  const handleScrollAttempt = useCallback(
-    (direction: number) => {
-      if (isScrolling.current) {
-        return;
-      }
-
-      const nextSlide = currentSlide + direction;
-
-      if (nextSlide >= 0 && nextSlide < presentationLength) {
-        isScrolling.current = true;
-        scrollToSlide(nextSlide);
-        setTimeout(() => {
-          isScrolling.current = false;
-        }, SCROLL_DEBOUNCE_TIME);
-      }
-    },
-    [currentSlide, presentationLength, scrollToSlide, SCROLL_DEBOUNCE_TIME]
-  );
-
-  useEffect(() => {
-    const mainEl = mainRef.current;
-    if (!mainEl) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const direction = e.deltaY > 0 ? 1 : -1;
-      handleScrollAttempt(direction);
-    };
-
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY.current = e.touches[0].clientY;
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (isScrolling.current) return;
-
-      const touchEndY = e.changedTouches[0].clientY;
-      const deltaY = touchStartY.current - touchEndY;
-
-      // Threshold de 50px para detectar swipe intencional
-      if (Math.abs(deltaY) > 50) {
-        e.preventDefault();
-        const direction = deltaY > 0 ? 1 : -1;
-        handleScrollAttempt(direction);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
-        e.preventDefault();
-        handleScrollAttempt(1);
-      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-        e.preventDefault();
-        handleScrollAttempt(-1);
-      }
-    };
-
-    // Listener para detectar cuando el scroll natural se detiene
-    let scrollTimeout: NodeJS.Timeout;
-    const handleScroll = () => {
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        if (mainEl && !isScrolling.current) {
-          // Detectar la diapositiva actual basándose en la posición del scroll
-          const slides = mainEl.querySelectorAll('section');
-          const scrollPosition = mainEl.scrollTop;
-          const viewportHeight = window.innerHeight;
-          
-          let closestSlideIndex = 0;
-          let minDistance = Infinity;
-          
-          slides.forEach((slide, index) => {
-            const slideTop = (slide as HTMLElement).offsetTop;
-            const distance = Math.abs(scrollPosition - slideTop);
-            
-            if (distance < minDistance) {
-              minDistance = distance;
-              closestSlideIndex = index;
-            }
-          });
-          
-          // Si no estamos exactamente en una diapositiva, ajustar
-          if (minDistance > 10) {
-            setCurrentSlide(closestSlideIndex);
-            scrollToSlide(closestSlideIndex);
-          } else {
-            setCurrentSlide(closestSlideIndex);
-          }
-        }
-      }, 150);
-    };
-
-    window.addEventListener("keydown", handleKeyDown, { passive: false });
-    mainEl.addEventListener("wheel", handleWheel, { passive: false });
-    mainEl.addEventListener("touchstart", handleTouchStart, { passive: true });
-    mainEl.addEventListener("touchend", handleTouchEnd, { passive: false });
-    mainEl.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      clearTimeout(scrollTimeout);
-      window.removeEventListener("keydown", handleKeyDown);
-      mainEl.removeEventListener("wheel", handleWheel);
-      mainEl.removeEventListener("touchstart", handleTouchStart);
-      mainEl.removeEventListener("touchend", handleTouchEnd);
-      mainEl.removeEventListener("scroll", handleScroll);
-    };
-  }, [handleScrollAttempt, scrollToSlide]);
 
   return (
     <div className="bg-gray-900 text-white h-screen overflow-hidden">
@@ -335,10 +201,10 @@ export default function App() {
 
       <main
         ref={mainRef}
-        className="h-screen overflow-y-auto scroll-smooth"
+        className="h-screen overflow-y-scroll"
         style={{
           scrollSnapType: "y mandatory",
-          WebkitOverflowScrolling: "touch",
+          scrollBehavior: "smooth",
         }}
       >
         {presentationData.map((slide, index) => (

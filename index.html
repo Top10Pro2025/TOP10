@@ -16,49 +16,86 @@
       rel="stylesheet"
     />
     <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      html, body, #root {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+      }
+
       body {
         font-family: "Montserrat", sans-serif;
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
-      /* Custom scrollbar for a more aesthetic look */
-      ::-webkit-scrollbar {
-        width: 8px;
+
+      /* Scroll snap configuration */
+      main {
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: scroll;
+        overflow-x: hidden;
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
       }
-      ::-webkit-scrollbar-track {
-        background: #111827; /* gray-900 */
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #374151; /* gray-700 */
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #4b5563; /* gray-600 */
-      }
-      .animation-delay-4000 {
-        animation-delay: 4000ms;
-      }
-      /* Hide scrollbar for the main presentation container */
+
       main::-webkit-scrollbar {
         display: none;
       }
-      main {
-        -ms-overflow-style: none; /* IE and Edge */
-        scrollbar-width: none; /* Firefox */
-      }
-      /* Mobile touch optimization */
-      * {
-        -webkit-tap-highlight-color: transparent;
-        -webkit-touch-callout: none;
-      }
-      /* Ensure sections snap properly on mobile */
+
+      /* Section snap points */
       section {
+        min-height: 100vh;
+        min-height: 100dvh;
+        width: 100%;
         scroll-snap-align: start;
         scroll-snap-stop: always;
-        height: 100vh;
-        height: 100dvh; /* Use dynamic viewport height for mobile */
+        position: relative;
       }
-      /* Prevent pull-to-refresh on mobile browsers */
-      body {
-        overscroll-behavior-y: contain;
+
+      /* Mobile optimizations */
+      @media (max-width: 768px) {
+        * {
+          -webkit-tap-highlight-color: transparent;
+          -webkit-touch-callout: none;
+          -webkit-user-select: none;
+          user-select: none;
+        }
+
+        section {
+          scroll-snap-align: start;
+          scroll-snap-stop: always;
+        }
+      }
+
+      /* Custom scrollbar for desktop */
+      @media (min-width: 769px) {
+        ::-webkit-scrollbar {
+          width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #374151;
+          border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #4b5563;
+        }
+      }
+
+      .animation-delay-4000 {
+        animation-delay: 4000ms;
       }
     </style>
     <script type="importmap">
