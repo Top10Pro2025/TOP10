@@ -43,12 +43,12 @@
         height: 100dvh;
         overflow-y: scroll;
         overflow-x: hidden;
-        scroll-snap-type: y mandatory;
+        scroll-snap-type: y proximity; /* Cambiado de mandatory a proximity */
         scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        scroll-padding-top: 0; /* Sin padding en el scroll */
+        scroll-padding-top: 0;
       }
 
       main::-webkit-scrollbar {
@@ -60,25 +60,26 @@
         min-height: 100vh;
         min-height: 100dvh;
         width: 100%;
-        scroll-snap-align: start;
-        scroll-snap-stop: always;
+        scroll-snap-align: center; /* Cambiado a center para mejor alineación */
         position: relative;
-        padding-top: 5rem; /* Espacio para el header fijo */
+        padding-top: 5rem;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
-      
-      /* Primer section sin padding top extra */
+
+      /* Primer section */
       section:first-child {
         padding-top: 4rem;
       }
-      
-      /* Último section para permitir scroll completo */
+
+      /* Último section - más flexible */
       section:last-child {
-        scroll-snap-align: start;
-        min-height: calc(100vh - 0px);
-        min-height: calc(100dvh - 0px);
+        scroll-snap-align: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin-bottom: 0;
+        padding-bottom: 4rem; /* Espacio extra al final */
       }
 
       /* Mobile optimizations */
@@ -90,9 +91,12 @@
           user-select: none;
         }
 
+        main {
+          scroll-snap-type: y proximity; /* Más permisivo en móvil */
+        }
+
         section {
-          scroll-snap-align: start;
-          scroll-snap-stop: always;
+          scroll-snap-align: center;
         }
       }
 
