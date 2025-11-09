@@ -188,6 +188,57 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
 export default function App() {
   const mainRef = useRef<HTMLElement>(null);
 
+  React.useEffect(() => {
+    const mainElement = mainRef.current;
+    if (!mainElement) return;
+
+    let touchStartY = 0;
+    let isAtBottom = false;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0].clientY;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const scrollHeight = mainElement.scrollHeight;
+      const scrollTop = mainElement.scrollTop;
+      const clientHeight = mainElement.clientHeight;
+      
+      // Detectar si estamos en el fondo
+      isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
+      
+      const touchY = e.touches[0].clientY;
+      const deltaY = touchStartY - touchY;
+      
+      // Si estamos intentando bajar más y ya estamos al fondo
+      if (deltaY > 0 && isAtBottom) {
+        // Forzar scroll al final absoluto
+        mainElement.scrollTop = scrollHeight;
+      }
+    };
+
+    const handleScroll = () => {
+      const scrollHeight = mainElement.scrollHeight;
+      const scrollTop = mainElement.scrollTop;
+      const clientHeight = mainElement.clientHeight;
+      
+      // Si estamos cerca del final, forzar al final absoluto
+      if (scrollTop + clientHeight >= scrollHeight - 50) {
+        mainElement.scrollTop = scrollHeight;
+      }
+    };
+
+    mainElement.addEventListener('touchstart', handleTouchStart, { passive: true });
+    mainElement.addEventListener('touchmove', handleTouchMove, { passive: true });
+    mainElement.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      mainElement.removeEventListener('touchstart', handleTouchStart);
+      mainElement.removeEventListener('touchmove', handleTouchMove);
+      mainElement.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   return (
     <div className="bg-gray-900 text-white h-screen overflow-hidden">
       <header className="fixed top-0 left-0 right-0 z-50 text-center p-4 bg-gray-950/80 backdrop-blur-md">
