@@ -1,5 +1,4 @@
-
-import React from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { presentationData } from './data/presentationData';
 import type { SlideData } from './types';
 
@@ -46,17 +45,17 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({ slideDat
 
   if (type === 'title') {
     return (
-      <section className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 snap-start relative overflow-hidden" aria-labelledby={`slide-title-${id}`}>
+      <section className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 relative overflow-hidden" aria-labelledby={`slide-title-${id}`}>
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
         <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-rose-500/10 rounded-full filter blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse animation-delay-4000"></div>
         <div className={`${baseCardContainerStyle} bg-gradient-to-br from-orange-400/50 to-transparent transform hover:scale-[1.02] hover:shadow-lg`}>
           <div className={baseCardInnerStyle}>
-            <h2 id={`slide-title-${id}`} className="text-4xl sm:text-5xl lg:text-7xl font-black mb-4 tracking-tight uppercase bg-gradient-to-r from-pink-400 via-orange-400 to-yellow-400 text-transparent bg-clip-text">
+            <h2 id={`slide-title-${id}`} className="text-2xl sm:text-4xl md:text-5xl lg:text-7xl font-black mb-2 sm:mb-4 tracking-tight uppercase bg-gradient-to-r from-pink-400 via-orange-400 to-yellow-400 text-transparent bg-clip-text">
               {slide.title}
             </h2>
-            <p className="text-base sm:text-lg lg:text-xl font-light text-gray-300 mb-8 max-w-3xl mx-auto">{slide.subtitle}</p>
-            <blockquote className="text-sm sm:text-base lg:text-lg italic text-gray-400 border-l-4 border-orange-400 pl-6">
+            <p className="text-sm sm:text-lg lg:text-xl font-light text-gray-300 mb-4 sm:mb-8 max-w-3xl mx-auto">{slide.subtitle}</p>
+            <blockquote className="text-xs sm:text-sm lg:text-base italic text-gray-400 border-l-4 border-orange-400 pl-6">
               "{slide.quote}"
             </blockquote>
           </div>
@@ -67,17 +66,17 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({ slideDat
 
   if (type === 'closing') {
     return (
-      <section className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 snap-start relative overflow-hidden" aria-labelledby={`slide-title-${id}`}>
+      <section className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 relative overflow-hidden" aria-labelledby={`slide-title-${id}`}>
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds.png')] opacity-5"></div>
          <div className="absolute -top-1/4 -right-1/4 w-1/2 h-1/2 bg-sky-500/10 rounded-full filter blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-1/4 -left-1/4 w-1/2 h-1/2 bg-emerald-500/10 rounded-full filter blur-3xl animate-pulse animation-delay-4000"></div>
         <div className={`${baseCardContainerStyle} bg-gradient-to-br from-cyan-400/50 to-transparent transform hover:scale-[1.02] hover:-translate-y-2 hover:shadow-lg`}>
           <div className={baseCardInnerStyle}>
-          <h2 id={`slide-title-${id}`} className="text-5xl sm:text-6xl lg:text-8xl font-black mb-6 tracking-wide uppercase bg-gradient-to-r from-teal-300 via-sky-300 to-blue-300 text-transparent bg-clip-text">
+          <h2 id={`slide-title-${id}`} className="text-3xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-4 sm:mb-6 tracking-wide uppercase bg-gradient-to-r from-teal-300 via-sky-300 to-blue-300 text-transparent bg-clip-text">
             {slide.title}
           </h2>
-          <p className="text-base sm:text-lg lg:text-xl font-light text-gray-300 mb-8 max-w-2xl mx-auto">{slide.subtitle}</p>
-          <blockquote className="text-sm sm:text-base lg:text-lg italic text-gray-400 border-l-4 border-cyan-300 pl-6">
+          <p className="text-sm sm:text-lg lg:text-xl font-light text-gray-300 mb-6 sm:mb-8 max-w-2xl mx-auto">{slide.subtitle}</p>
+          <blockquote className="text-xs sm:text-sm lg:text-base italic text-gray-400 border-l-4 border-cyan-300 pl-6">
             "{slide.quote}"
           </blockquote>
         </div>
@@ -91,7 +90,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({ slideDat
 
   return (
     <section 
-      className={`h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} snap-start relative overflow-hidden`}
+      className={`h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} relative overflow-hidden`}
       aria-labelledby={`slide-title-${id}`}
     >
       <div className={`absolute -top-1/4 -right-1/4 w-3/4 h-3/4 ${glowClass} rounded-full filter blur-3xl animate-pulse`}></div>
@@ -109,21 +108,21 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({ slideDat
               )}
               <div className="w-full md:w-3/5">
                   <div>
-                      <h2 id={`slide-title-${id}`} className="text-2xl sm:text-3xl lg:text-5xl font-black mb-6 tracking-tight text-white leading-tight uppercase">
+                      <h2 id={`slide-title-${id}`} className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-4 sm:mb-6 tracking-tight text-white leading-tight uppercase">
                           {slide.title}
                       </h2>
                       {slide.points && (
-                          <ul className="space-y-3 sm:space-y-4 text-base sm:text-lg text-gray-200 list-none p-0 mb-8">
+                          <ul className="space-y-2 sm:space-y-4 text-sm sm:text-lg text-gray-200 list-none p-0 mb-6 sm:mb-8">
                           {slide.points.map((point, i) => (
-                              <li key={i} className="font-light opacity-90 hover:opacity-100 transition-opacity flex items-start gap-3 sm:gap-4">
-                                <span className="text-white/80 mt-1.5 flex-shrink-0 w-6 h-6"><CheckIcon/></span> 
+                              <li key={i} className="font-light opacity-90 hover:opacity-100 transition-opacity flex items-start gap-2 sm:gap-4">
+                                <span className="text-white/80 mt-1 sm:mt-1.5 flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6"><CheckIcon/></span> 
                                 <span>{point}</span>
                               </li>
                           ))}
                           </ul>
                       )}
                       {slide.quote && (
-                          <blockquote className="text-base sm:text-lg italic text-gray-300 border-l-4 border-white/30 pl-6 font-regular">
+                          <blockquote className="text-sm sm:text-lg italic text-gray-300 border-l-4 border-white/30 pl-6 font-regular">
                           "{slide.quote}"
                           </blockquote>
                       )}
@@ -137,16 +136,102 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({ slideDat
 };
 
 export default function App() {
+  const mainRef = useRef<HTMLElement>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const isScrolling = useRef(false);
+  const touchStartY = useRef(0);
+  const presentationLength = presentationData.length;
+
+  const SCROLL_DEBOUNCE_TIME = 800;
+
+  const scrollToSlide = useCallback((slideIndex: number) => {
+    const mainEl = mainRef.current;
+    if (mainEl) {
+      const slideHeight = window.innerHeight;
+      mainEl.scrollTo({
+        top: slideHeight * slideIndex,
+        behavior: 'smooth'
+      });
+      setCurrentSlide(slideIndex);
+    }
+  }, []);
+
+  const handleScrollAttempt = useCallback((deltaY: number) => {
+    if (isScrolling.current) {
+      return;
+    }
+
+    const direction = deltaY > 0 ? 1 : -1;
+    const nextSlide = currentSlide + direction;
+
+    if (nextSlide >= 0 && nextSlide < presentationLength) {
+      isScrolling.current = true;
+      scrollToSlide(nextSlide);
+      setTimeout(() => {
+        isScrolling.current = false;
+      }, SCROLL_DEBOUNCE_TIME);
+    }
+  }, [currentSlide, presentationLength, scrollToSlide, SCROLL_DEBOUNCE_TIME]);
+
+  useEffect(() => {
+    const mainEl = mainRef.current;
+    if (!mainEl) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      handleScrollAttempt(e.deltaY);
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY.current = e.touches[0].clientY;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaY = touchStartY.current - touchEndY;
+      
+      if (Math.abs(deltaY) > 50) { // Minimum swipe distance
+        handleScrollAttempt(deltaY);
+      }
+    };
+    
+    const preventDefaultTouchMove = (e: TouchEvent) => e.preventDefault();
+    
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        handleScrollAttempt(1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        handleScrollAttempt(-1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
+    mainEl.addEventListener('wheel', handleWheel, { passive: false });
+    mainEl.addEventListener('touchstart', handleTouchStart, { passive: false });
+    mainEl.addEventListener('touchend', handleTouchEnd, { passive: false });
+    mainEl.addEventListener('touchmove', preventDefaultTouchMove, { passive: false });
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      mainEl.removeEventListener('wheel', handleWheel);
+      mainEl.removeEventListener('touchstart', handleTouchStart);
+      mainEl.removeEventListener('touchend', handleTouchEnd);
+      mainEl.removeEventListener('touchmove', preventDefaultTouchMove);
+    };
+  }, [handleScrollAttempt]);
+  
   return (
     <div className="bg-gray-900 text-white h-screen overflow-hidden">
       <header className="fixed top-0 left-0 right-0 z-50 text-center p-4 bg-gray-950/80 backdrop-blur-md">
-        <h1 className="text-xl sm:text-2xl font-black tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400">
+        <h1 className="text-base sm:text-2xl font-black tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400">
           TOP 10 HACKS PARA PRESENTAR COMO UN PRO
         </h1>
         <p className="text-gray-400 mt-1 text-xs sm:text-sm font-light tracking-wide">Una guía visual para romperla en tus exposiciones</p>
       </header>
       
-      <main className="h-screen overflow-y-auto snap-y snap-mandatory scroll-smooth">
+      <main ref={mainRef} className="h-screen overflow-y-auto scroll-smooth">
         {presentationData.map((slide, index) => (
           <SlideCard key={slide.id} slideData={slide} index={index} />
         ))}
