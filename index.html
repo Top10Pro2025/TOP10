@@ -21,8 +21,10 @@
         padding: 0;
         box-sizing: border-box;
       }
-      
-      html, body, #root {
+
+      html,
+      body,
+      #root {
         height: 100%;
         width: 100%;
         overflow: hidden;
@@ -46,6 +48,7 @@
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         -ms-overflow-style: none;
+        scroll-padding-top: 0; /* Sin padding en el scroll */
       }
 
       main::-webkit-scrollbar {
@@ -60,6 +63,22 @@
         scroll-snap-align: start;
         scroll-snap-stop: always;
         position: relative;
+        padding-top: 5rem; /* Espacio para el header fijo */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      
+      /* Primer section sin padding top extra */
+      section:first-child {
+        padding-top: 4rem;
+      }
+      
+      /* Último section para permitir scroll completo */
+      section:last-child {
+        scroll-snap-align: start;
+        min-height: calc(100vh - 0px);
+        min-height: calc(100dvh - 0px);
       }
 
       /* Mobile optimizations */

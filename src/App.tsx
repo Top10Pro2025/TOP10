@@ -61,7 +61,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
   if (type === "title") {
     return (
       <section
-        className="min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 relative"
+        className="w-full items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 relative"
         aria-labelledby={`slide-title-${id}`}
       >
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
@@ -92,7 +92,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
   if (type === "closing") {
     return (
       <section
-        className="min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 relative"
+        className="w-full items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 relative"
         aria-labelledby={`slide-title-${id}`}
       >
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds.png')] opacity-5"></div>
@@ -126,7 +126,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
 
   return (
     <section
-      className={`min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} relative`}
+      className={`w-full items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} relative`}
       aria-labelledby={`slide-title-${id}`}
     >
       <div
