@@ -63,7 +63,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
       <section
         className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-purple-900/80 to-rose-900/60 relative overflow-hidden"
         aria-labelledby={`slide-title-${id}`}
-        style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
+        style={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
       >
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
         <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-rose-500/10 rounded-full filter blur-3xl animate-pulse"></div>
@@ -95,7 +95,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
       <section
         className="h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br from-gray-900 via-teal-900/80 to-sky-900/60 relative overflow-hidden"
         aria-labelledby={`slide-title-${id}`}
-        style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
+        style={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
       >
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds.png')] opacity-5"></div>
         <div className="absolute -top-1/4 -right-1/4 w-1/2 h-1/2 bg-sky-500/10 rounded-full filter blur-3xl animate-pulse"></div>
@@ -130,7 +130,7 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
     <section
       className={`h-screen w-full flex flex-col justify-center items-center p-4 sm:p-8 bg-gradient-to-br ${gradientClass} relative overflow-hidden`}
       aria-labelledby={`slide-title-${id}`}
-      style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
+      style={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
     >
       <div
         className={`absolute -top-1/4 -right-1/4 w-3/4 h-3/4 ${glowClass} rounded-full filter blur-3xl animate-pulse`}
@@ -193,32 +193,33 @@ export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const isScrolling = useRef(false);
   const touchStartY = useRef(0);
-  const touchStartTime = useRef(0);
   const presentationLength = presentationData.length;
 
-  const SCROLL_DEBOUNCE_TIME = 1000;
+  const SCROLL_DEBOUNCE_TIME = 800;
 
   const scrollToSlide = useCallback((slideIndex: number) => {
     const mainEl = mainRef.current;
     if (mainEl) {
-      const slideHeight = window.innerHeight;
-      const targetScroll = slideHeight * slideIndex;
-
-      mainEl.scrollTo({
-        top: targetScroll,
-        behavior: "smooth",
-      });
-      setCurrentSlide(slideIndex);
+      // Obtener la posición real de la diapositiva en el DOM
+      const slides = mainEl.querySelectorAll('section');
+      const targetSlide = slides[slideIndex];
+      
+      if (targetSlide) {
+        targetSlide.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+        setCurrentSlide(slideIndex);
+      }
     }
   }, []);
 
   const handleScrollAttempt = useCallback(
-    (deltaY: number) => {
+    (direction: number) => {
       if (isScrolling.current) {
         return;
       }
 
-      const direction = deltaY > 0 ? 1 : -1;
       const nextSlide = currentSlide + direction;
 
       if (nextSlide >= 0 && nextSlide < presentationLength) {
@@ -238,12 +239,12 @@ export default function App() {
 
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
-      handleScrollAttempt(e.deltaY);
+      const direction = e.deltaY > 0 ? 1 : -1;
+      handleScrollAttempt(direction);
     };
 
     const handleTouchStart = (e: TouchEvent) => {
       touchStartY.current = e.touches[0].clientY;
-      touchStartTime.current = Date.now();
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
@@ -251,18 +252,14 @@ export default function App() {
 
       const touchEndY = e.changedTouches[0].clientY;
       const deltaY = touchStartY.current - touchEndY;
-      const touchDuration = Date.now() - touchStartTime.current;
 
-      // Swipe detection: faster swipes have lower threshold
-      const threshold = touchDuration < 300 ? 50 : 80;
-
-      if (Math.abs(deltaY) > threshold) {
+      // Threshold de 50px para detectar swipe intencional
+      if (Math.abs(deltaY) > 50) {
         e.preventDefault();
-        handleScrollAttempt(deltaY);
+        const direction = deltaY > 0 ? 1 : -1;
+        handleScrollAttempt(direction);
       }
     };
-
-    const preventDefaultTouchMove = (e: TouchEvent) => e.preventDefault();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
@@ -274,20 +271,54 @@ export default function App() {
       }
     };
 
+    // Listener para detectar cuando el scroll natural se detiene
+    let scrollTimeout: NodeJS.Timeout;
+    const handleScroll = () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        if (mainEl && !isScrolling.current) {
+          // Detectar la diapositiva actual basándose en la posición del scroll
+          const slides = mainEl.querySelectorAll('section');
+          const scrollPosition = mainEl.scrollTop;
+          const viewportHeight = window.innerHeight;
+          
+          let closestSlideIndex = 0;
+          let minDistance = Infinity;
+          
+          slides.forEach((slide, index) => {
+            const slideTop = (slide as HTMLElement).offsetTop;
+            const distance = Math.abs(scrollPosition - slideTop);
+            
+            if (distance < minDistance) {
+              minDistance = distance;
+              closestSlideIndex = index;
+            }
+          });
+          
+          // Si no estamos exactamente en una diapositiva, ajustar
+          if (minDistance > 10) {
+            setCurrentSlide(closestSlideIndex);
+            scrollToSlide(closestSlideIndex);
+          } else {
+            setCurrentSlide(closestSlideIndex);
+          }
+        }
+      }, 150);
+    };
+
     window.addEventListener("keydown", handleKeyDown, { passive: false });
     mainEl.addEventListener("wheel", handleWheel, { passive: false });
-    mainEl.addEventListener("touchstart", handleTouchStart, { passive: false });
+    mainEl.addEventListener("touchstart", handleTouchStart, { passive: true });
     mainEl.addEventListener("touchend", handleTouchEnd, { passive: false });
-    mainEl.addEventListener("touchmove", preventDefaultTouchMove, {
-      passive: false,
-    });
+    mainEl.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
+      clearTimeout(scrollTimeout);
       window.removeEventListener("keydown", handleKeyDown);
       mainEl.removeEventListener("wheel", handleWheel);
       mainEl.removeEventListener("touchstart", handleTouchStart);
       mainEl.removeEventListener("touchend", handleTouchEnd);
-      mainEl.removeEventListener("touchmove", preventDefaultTouchMove);
+      mainEl.removeEventListener("scroll", handleScroll);
     };
   }, [handleScrollAttempt, scrollToSlide]);
 
@@ -302,12 +333,12 @@ export default function App() {
         </p>
       </header>
 
-      <main 
-        ref={mainRef} 
+      <main
+        ref={mainRef}
         className="h-screen overflow-y-auto scroll-smooth"
         style={{
-          scrollSnapType: 'y mandatory',
-          WebkitOverflowScrolling: 'touch'
+          scrollSnapType: "y mandatory",
+          WebkitOverflowScrolling: "touch",
         }}
       >
         {presentationData.map((slide, index) => (
