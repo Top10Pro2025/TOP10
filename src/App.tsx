@@ -188,66 +188,6 @@ const SlideCard: React.FC<{ slideData: SlideData; index: number }> = ({
 export default function App() {
   const mainRef = useRef<HTMLElement>(null);
 
-  React.useEffect(() => {
-    const mainElement = mainRef.current;
-    if (!mainElement) return;
-
-    // Solo aplicar snap manual en móvil
-    const isMobile = window.innerWidth <= 768;
-    if (!isMobile) return;
-
-    let scrollTimeout: NodeJS.Timeout;
-    let isScrolling = false;
-
-    const snapToNearestSlide = () => {
-      const sections = mainElement.querySelectorAll('section');
-      const scrollTop = mainElement.scrollTop;
-      const viewportHeight = window.innerHeight;
-      
-      let nearestSection: Element | null = null;
-      let minDistance = Infinity;
-
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const sectionTop = scrollTop + rect.top;
-        const distance = Math.abs(scrollTop - sectionTop);
-        
-        if (distance < minDistance) {
-          minDistance = distance;
-          nearestSection = section;
-        }
-      });
-
-      if (nearestSection) {
-        const rect = nearestSection.getBoundingClientRect();
-        const targetScroll = scrollTop + rect.top;
-        
-        mainElement.scrollTo({
-          top: targetScroll,
-          behavior: 'smooth'
-        });
-      }
-    };
-
-    const handleScroll = () => {
-      isScrolling = true;
-      clearTimeout(scrollTimeout);
-      
-      // Esperar a que termine el scroll para hacer snap
-      scrollTimeout = setTimeout(() => {
-        isScrolling = false;
-        snapToNearestSlide();
-      }, 150);
-    };
-
-    mainElement.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      mainElement.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollTimeout);
-    };
-  }, []);
-
   return (
     <div className="bg-gray-900 text-white h-screen overflow-hidden">
       <header className="fixed top-0 left-0 right-0 z-50 text-center p-4 bg-gray-950/80 backdrop-blur-md">
@@ -259,10 +199,7 @@ export default function App() {
         </p>
       </header>
 
-      <main
-        ref={mainRef}
-        className="h-screen overflow-y-scroll"
-      >
+      <main ref={mainRef} className="h-screen overflow-y-scroll">
         {presentationData.map((slide, index) => (
           <SlideCard key={slide.id} slideData={slide} index={index} />
         ))}
