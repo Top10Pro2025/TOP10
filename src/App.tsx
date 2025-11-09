@@ -148,8 +148,10 @@ export default function App() {
     const mainEl = mainRef.current;
     if (mainEl) {
       const slideHeight = window.innerHeight;
+      const targetScroll = slideHeight * slideIndex;
+      
       mainEl.scrollTo({
-        top: slideHeight * slideIndex,
+        top: targetScroll,
         behavior: 'smooth'
       });
       setCurrentSlide(slideIndex);
@@ -187,15 +189,49 @@ export default function App() {
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
+      if (isScrolling.current) return; // Prevent multiple swipes
+      
       const touchEndY = e.changedTouches[0].clientY;
       const deltaY = touchStartY.current - touchEndY;
       
-      if (Math.abs(deltaY) > 50) { // Minimum swipe distance
+      // Increased threshold for more intentional swipes
+      if (Math.abs(deltaY) > 80) {
+        e.preventDefault();
         handleScrollAttempt(deltaY);
+      } else if (Math.abs(deltaY) > 20) {
+        // If small swipe, snap to nearest slide
+        const mainEl = mainRef.current;
+        if (mainEl) {
+          const slideHeight = window.innerHeight;
+          const currentScrollPosition = mainEl.scrollTop;
+          const nearestSlide = Math.round(currentScrollPosition / slideHeight);
+          scrollToSlide(nearestSlide);
+        }
       }
     };
     
     const preventDefaultTouchMove = (e: TouchEvent) => e.preventDefault();
+    
+    // Snap to nearest slide when scrolling stops
+    let scrollTimeout: NodeJS.Timeout;
+    const handleScroll = () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        if (!isScrolling.current && mainEl) {
+          const slideHeight = window.innerHeight;
+          const currentScrollPosition = mainEl.scrollTop;
+          const nearestSlide = Math.round(currentScrollPosition / slideHeight);
+          
+          // Only snap if not already aligned
+          const expectedPosition = nearestSlide * slideHeight;
+          const difference = Math.abs(currentScrollPosition - expectedPosition);
+          
+          if (difference > 1) {
+            scrollToSlide(nearestSlide);
+          }
+        }
+      }, 150);
+    };
     
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
@@ -212,15 +248,18 @@ export default function App() {
     mainEl.addEventListener('touchstart', handleTouchStart, { passive: false });
     mainEl.addEventListener('touchend', handleTouchEnd, { passive: false });
     mainEl.addEventListener('touchmove', preventDefaultTouchMove, { passive: false });
+    mainEl.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
+      clearTimeout(scrollTimeout);
       window.removeEventListener('keydown', handleKeyDown);
       mainEl.removeEventListener('wheel', handleWheel);
       mainEl.removeEventListener('touchstart', handleTouchStart);
       mainEl.removeEventListener('touchend', handleTouchEnd);
       mainEl.removeEventListener('touchmove', preventDefaultTouchMove);
+      mainEl.removeEventListener('scroll', handleScroll);
     };
-  }, [handleScrollAttempt]);
+  }, [handleScrollAttempt, scrollToSlide]);
   
   return (
     <div className="bg-gray-900 text-white h-screen overflow-hidden">
